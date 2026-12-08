@@ -1,0 +1,221 @@
+
+`timescale 1ns/1ps
+
+module tb_pin_lock;
+
+    // Deklarasi input
+    logic clk;
+    logic rst_n;
+    logic tick_1ms;
+
+    logic [3:0] key_code;
+    logic key_valid;
+    logic btn_clear;
+    logic btn_lock;
+
+    // Deklarasi output
+    logic unlocked;
+    logic locked;
+    logic wrong_flag;
+    logic alarm;
+    logic [6:0] seg_out;
+
+    // Memanggil modul utama brankas pintar
+    pin_lock uut (
+        .clk(clk),
+        .rst_n(rst_n),
+        .tick_1ms(tick_1ms),
+        .key_code(key_code),
+        .key_valid(key_valid),
+        .btn_clear(btn_clear),
+        .btn_lock(btn_lock),
+        .unlocked(unlocked),
+        .locked(locked),
+        .wrong_flag(wrong_flag),
+        .alarm(alarm),
+        .seg_out(seg_out)
+    );
+
+    // Membuat clock
+    initial clk = 0;
+    always #5 clk = ~clk;
+
+    // Membuat tick simulasi
+    initial begin
+        tick_1ms = 0;
+
+        forever begin
+            repeat (10) @(negedge clk);
+            tick_1ms = 1;
+            @(negedge clk);
+            tick_1ms = 0;
+        end
+    end
+
+    // Menunggu sejumlah tick
+    task automatic wait_ticks(input integer n);
+        repeat (n) @(posedge tick_1ms);
+    endtask
+
+    // Simulasi menekan tombol angka
+    task automatic press_key(input logic [3:0] digit);
+        begin
+            key_code = digit;
+            key_valid = 1;
+
+            wait_ticks(6);
+
+            key_valid = 0;
+
+            wait_ticks(6);
+        end
+    endtask
+
+    // Simulasi memasukkan empat digit PIN
+    task automatic enter_pin(
+        input logic [3:0] d1,
+        input logic [3:0] d2,
+        input logic [3:0] d3,
+        input logic [3:0] d4
+    );
+        begin
+            press_key(d1);
+            press_key(d2);
+            press_key(d3);
+            press_key(d4);
+        end
+    endtask
+
+    // Simulasi menekan tombol lock
+    task automatic press_lock;
+        begin
+            btn_lock = 1;
+
+            wait_ticks(8);
+
+            btn_lock = 0;
+
+            wait_ticks(8);
+        end
+    endtask
+
+    // Pengujian utama
+    initial begin
+
+        $dumpfile("dump.vcd");
+        $dumpvars(0, tb_pin_lock);
+
+        // Inisialisasi input
+        rst_n = 0;
+        key_code = 0;
+        key_valid = 0;
+        btn_clear = 0;
+        btn_lock = 0;
+
+        // TEST 0: Reset sistem
+        $display("--------------------------------");
+        $display("TEST 0: RESET SISTEM");
+
+        repeat (5) @(negedge clk);
+        rst_n = 1;
+
+        wait_ticks(2);
+
+        // TEST 1: PIN benar
+        $display("--------------------------------");
+        $display("TEST 1: MEMASUKKAN PIN BENAR");
+
+        enter_pin(4'd1, 4'd2, 4'd3, 4'd4);
+
+        repeat (5) @(negedge clk);
+
+        if (unlocked === 1'b1 && locked === 1'b0)
+            $display("PASS: Brankas berhasil terbuka");
+        else
+            $display("FAIL: Brankas gagal terbuka");
+
+        // TEST 2: Mengunci kembali brankas
+        $display("--------------------------------");
+        $display("TEST 2: MENEKAN TOMBOL LOCK");
+
+        press_lock();
+
+        repeat (5) @(negedge clk);
+
+        if (locked === 1'b1 && unlocked === 1'b0)
+            $display("PASS: Brankas berhasil dikunci");
+        else
+            $display("FAIL: Brankas gagal dikunci");
+
+        // TEST 3: PIN salah pertama
+        $display("--------------------------------");
+        $display("TEST 3: PIN SALAH PERTAMA");
+
+        enter_pin(4'd0, 4'd0, 4'd0, 4'd0);
+
+        if (wrong_flag === 1'b1 && locked === 1'b1)
+            $display("PASS: PIN salah pertama terdeteksi");
+        else
+            $display("FAIL: PIN salah pertama tidak terdeteksi");
+
+        wait_ticks(12);
+
+        // TEST 4: PIN salah kedua
+        $display("--------------------------------");
+        $display("TEST 4: PIN SALAH KEDUA");
+
+        enter_pin(4'd0, 4'd0, 4'd0, 4'd0);
+
+        if (wrong_flag === 1'b1 && locked === 1'b1)
+            $display("PASS: PIN salah kedua terdeteksi");
+        else
+            $display("FAIL: PIN salah kedua tidak terdeteksi");
+
+        wait_ticks(12);
+
+        // TEST 5: PIN salah ketiga
+        $display("--------------------------------");
+        $display("TEST 5: PIN SALAH KETIGA");
+
+        enter_pin(4'd0, 4'd0, 4'd0, 4'd0);
+
+        if (wrong_flag === 1'b1 && locked === 1'b1)
+            $display("PASS: PIN salah ketiga terdeteksi");
+        else
+            $display("FAIL: PIN salah ketiga tidak terdeteksi");
+
+        // Menunggu sistem masuk kondisi LOCKOUT
+        wait_ticks(12);
+
+        // Memeriksa kondisi LOCKOUT
+        if (alarm === 1'b1 &&
+            locked === 1'b1 &&
+            unlocked === 1'b0)
+            $display("PASS: Brankas masuk kondisi LOCKOUT");
+        else
+            $display("FAIL: Brankas gagal masuk LOCKOUT");
+
+        // TEST 6: Menunggu LOCKOUT selesai
+        $display("--------------------------------");
+        $display("TEST 6: MENUNGGU LOCKOUT SELESAI");
+
+        wait_ticks(22);
+
+        if (alarm === 1'b0 &&
+            locked === 1'b1 &&
+            unlocked === 1'b0)
+            $display("PASS: LOCKOUT selesai");
+        else
+            $display("FAIL: LOCKOUT belum selesai");
+
+        // Akhir simulasi
+        $display("--------------------------------");
+        $display("SIMULASI SELESAI");
+        $display("--------------------------------");
+
+        #20;
+        $finish;
+
+    end
+
+endmodule
