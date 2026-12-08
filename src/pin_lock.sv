@@ -178,8 +178,10 @@ module pin_lock #(
         next_state = state; // Default untuk mencegah unintended latch
 
         case (state)
-            ST_IDLE: begin
-                if (key_pulse && digit_is_valid) begin
+           ST_IDLE: begin
+                if (clear_pulse)
+                    next_state = ST_IDLE;
+                else if (key_pulse && digit_is_valid)
                     next_state = ST_ENTRY;
                 end
             end
