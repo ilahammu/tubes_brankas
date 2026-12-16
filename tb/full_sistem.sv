@@ -98,6 +98,19 @@ module tb_pin_lock;
             wait_ticks(8);
         end
     endtask
+    
+    // Simulasi menekan tombol CLEAR
+    task automatic press_clear;
+        begin
+            btn_clear = 1;
+
+            wait_ticks(8);
+
+            btn_clear = 0;
+
+            wait_ticks(8);
+        end
+    endtask
 
     // Pengujian utama
     initial begin
@@ -207,6 +220,62 @@ module tb_pin_lock;
             $display("PASS: LOCKOUT selesai");
         else
             $display("FAIL: LOCKOUT belum selesai");
+        
+        // TEST 7: PENGUJIAN TOMBOL CLEAR
+        $display("--------------------------------");
+        $display("TEST 7: PENGUJIAN TOMBOL CLEAR");
+
+        // Masukkan dua digit PIN
+        press_key(4'd1);
+        press_key(4'd2);
+
+        // Tekan tombol clear
+        press_clear;
+
+        repeat (5) @(negedge clk);
+
+        if (uut.digit_cnt == 3'd0 &&
+            uut.entered_pin == 16'd0 &&
+            locked === 1'b1)
+            $display("PASS: Input PIN berhasil dihapus");
+        else
+            $display("FAIL: Tombol clear tidak bekerja");
+        
+        // TEST 8: SEVEN-SEGMENT KONDISI LOCKED
+        $display("--------------------------------");
+        $display("TEST 8: SEVEN-SEGMENT LOCKED");
+
+        if (seg_out === 7'b0111000)
+            $display("PASS: Tampilan LOCKED sesuai");
+        else
+            $display("FAIL: Tampilan LOCKED tidak sesuai");
+
+        // TEST 9: SEVEN-SEGMENT KONDISI UNLOCKED
+        $display("--------------------------------");
+        $display("TEST 9: SEVEN-SEGMENT UNLOCKED");
+
+        enter_pin(4'd1, 4'd2, 4'd3, 4'd4);
+
+        if (unlocked === 1'b1 &&
+            seg_out === 7'b0111110)
+            $display("PASS: Tampilan UNLOCKED sesuai");
+        else
+            $display("FAIL: Tampilan UNLOCKED tidak sesuai");
+
+        // Kunci kembali brankas
+        press_lock();
+
+        // TEST 10: SEVEN-SEGMENT KONDISI WRONG
+        $display("--------------------------------");
+        $display("TEST 10: SEVEN-SEGMENT WRONG");
+
+        enter_pin(4'd0, 4'd0, 4'd0, 4'd0);
+
+        if (wrong_flag === 1'b1 &&
+            seg_out === 7'b1111001)
+            $display("PASS: Tampilan ERROR sesuai");
+        else
+            $display("FAIL: Tampilan ERROR tidak sesuai");
 
         // Akhir simulasi
         $display("--------------------------------");
