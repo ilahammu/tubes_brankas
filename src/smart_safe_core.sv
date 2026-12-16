@@ -1,3 +1,50 @@
+// Modul Debouncer & Rising-Edge Detector (Portable, Bebas Vendor)
+module debouncer #(
+    parameter [4:0] DEBOUNCE_TICKS = 5'd4
+) (
+    input  logic clk,
+    input  logic rst_n,
+    input  logic tick_1ms,
+    input  logic btn_in,
+    output logic btn_pulse
+);
+    // 2-stage synchronizer untuk mencegah metastabilitas
+    logic       sync_0;
+    logic       sync_1;
+    logic [4:0] cnt;
+    logic       stable_state;
+    logic       stable_prev;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            sync_0       <= 1'b0;
+            sync_1       <= 1'b0;
+            cnt          <= 5'd0;
+            stable_state <= 1'b0;
+            stable_prev  <= 1'b0;
+        end else begin
+            sync_0      <= btn_in;
+            sync_1      <= sync_0;
+            stable_prev <= stable_state;
+
+            if (sync_1 == stable_state) begin
+                cnt <= 5'd0;
+            end else if (tick_1ms) begin
+                if (cnt == DEBOUNCE_TICKS) begin
+                    stable_state <= sync_1;
+                    cnt          <= 5'd0;
+                end else begin
+                    cnt <= cnt + 5'd1;
+                end
+            end
+        end
+    end
+
+    // Menghasilkan pulsa 1 siklus clock saat tombol valid ditekan
+    always_comb begin
+        btn_pulse = stable_state & (~stable_prev);
+    end
+endmodule
 // Portable Digital Core: Sistem Kunci PIN Berbasis Keypad pada Brankas
 module pin_lock #(
     parameter [15:0] STORED_PIN     = 16'h1234, // PIN default: 1-2-3-4
@@ -178,10 +225,8 @@ module pin_lock #(
         next_state = state; // Default untuk mencegah unintended latch
 
         case (state)
-           ST_IDLE: begin
-                if (clear_pulse)
-                    next_state = ST_IDLE;
-                else if (key_pulse && digit_is_valid)
+            ST_IDLE: begin
+                if (key_pulse && digit_is_valid) begin
                     next_state = ST_ENTRY;
                 end
             end
@@ -278,6 +323,27 @@ module pin_lock #(
                 locked    = 1'b1;
                 disp_code = 4'hF;
             end
+        endcase
+    end
+endmodule
+// Dekoder 7-Segment Kombinasional (Aktif-HIGH: {g, f, e, d, c, b, a})
+module seven_segment (
+    input  logic [3:0] disp_code,
+    output logic [6:0] seg_out
+);
+    always_comb begin
+        seg_out = 7'b000_0000; // Nilai default untuk mencegah latch
+        case (disp_code)
+            4'h0:    seg_out = 7'b011_1111; // Angka 0
+            4'h1:    seg_out = 7'b000_0110; // Angka 1
+            4'h2:    seg_out = 7'b101_1011; // Angka 2
+            4'h3:    seg_out = 7'b100_1111; // Angka 3
+            4'h4:    seg_out = 7'b110_0110; // Angka 4
+            4'hA:    seg_out = 7'b111_0111; // 'A' = Alarm / Lockout
+            4'hD:    seg_out = 7'b011_1110; // 'U' = Unlocked
+            4'hE:    seg_out = 7'b111_1001; // 'E' = Error / PIN Salah
+            4'hF:    seg_out = 7'b011_1000; // 'L' = Locked (Idle)
+            default: seg_out = 7'b000_0000; // Padam
         endcase
     end
 endmodule

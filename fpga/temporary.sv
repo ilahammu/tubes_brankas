@@ -1,1 +1,0 @@
-hiraukan aja file ini

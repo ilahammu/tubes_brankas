@@ -1,0 +1,8 @@
+{
+  "DESIGN_NAME": "pin_lock",
+  "VERILOG_FILES": [
+    "dir::../src/smart_safe_core.sv"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 20.0
+}
