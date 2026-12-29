@@ -23,21 +23,33 @@
 
 ## Daftar Isi
 
-- [1. Ringkasan Proyek](#1-ringkasan-proyek)
-- [2. Spesifikasi & Fitur Utama](#2-spesifikasi--fitur-utama)
-- [3. Arsitektur Sistem & FSM](#3-arsitektur-sistem--fsm)
-- [4. Struktur Repositori](#4-struktur-repositori)
-- [5. Setup & Cara Menjalankan](#5-setup--cara-menjalankan)
-  - [Prasyarat](#prasyarat)
-  - [Clone Repositori](#1-clone-repositori)
-  - [Menjalankan Golden Model (Python)](#2-menjalankan-golden-model-python)
-  - [Pemeriksaan Statis (Verilator Lint)](#3-pemeriksaan-statis-verilator-lint)
-  - [Simulasi RTL (Icarus Verilog / EDA Playground)](#4-simulasi-rtl-icarus-verilog--eda-playground)
-  - [Kompilasi FPGA (Intel Quartus Prime)](#5-kompilasi-fpga-intel-quartus-prime)
-  - [Alur ASIC RTL-to-GDSII (LibreLane Sky130A)](#6-alur-asic-rtl-to-gdsii-librelane-sky130a)
-- [6. Ringkasan Hasil Pengujian & Evaluasi PPA](#6-ringkasan-hasil-pengujian--evaluasi-ppa)
-- [7. Keterbatasan & Pengembangan Selanjutnya](#7-keterbatasan--pengembangan-selanjutnya)
-- [8. Dokumentasi & Tim Penyusun](#8-dokumentasi--tim-penyusun)
+- [🔐 Keypad PIN Lock — Smart Safe Digital Core](#-keypad-pin-lock--smart-safe-digital-core)
+  - [Daftar Isi](#daftar-isi)
+  - [1. Ringkasan Proyek](#1-ringkasan-proyek)
+  - [2. Spesifikasi \& Fitur Utama](#2-spesifikasi--fitur-utama)
+    - [Parameter Modul Inti (`pin_lock`)](#parameter-modul-inti-pin_lock)
+    - [Kode Tampilan Seven-Segment (`seg_out[6:0]` Aktif-HIGH `{g,f,e,d,c,b,a}`)](#kode-tampilan-seven-segment-seg_out60-aktif-high-gfedcba)
+  - [3. Arsitektur Sistem \& FSM](#3-arsitektur-sistem--fsm)
+    - [Hierarki Modul](#hierarki-modul)
+    - [Diagram Blok Arsitektur Inti (`pin_lock`)](#diagram-blok-arsitektur-inti-pin_lock)
+    - [Diagram FSM 6-State](#diagram-fsm-6-state)
+    - [Antarmuka Port Modul Inti (`pin_lock` — 21 Pin I/O)](#antarmuka-port-modul-inti-pin_lock--21-pin-io)
+  - [4. Struktur Repositori](#4-struktur-repositori)
+  - [5. Setup \& Cara Menjalankan](#5-setup--cara-menjalankan)
+    - [Prasyarat](#prasyarat)
+    - [1. Clone Repositori](#1-clone-repositori)
+    - [2. Menjalankan Golden Model (Python)](#2-menjalankan-golden-model-python)
+    - [3. Pemeriksaan Statis (Verilator Lint)](#3-pemeriksaan-statis-verilator-lint)
+    - [4. Simulasi RTL (Icarus Verilog / EDA Playground)](#4-simulasi-rtl-icarus-verilog--eda-playground)
+      - [Menggunakan Icarus Verilog (Lokal)](#menggunakan-icarus-verilog-lokal)
+      - [Menggunakan EDA Playground (Tanpa Instalasi)](#menggunakan-eda-playground-tanpa-instalasi)
+    - [5. Kompilasi FPGA (Intel Quartus Prime)](#5-kompilasi-fpga-intel-quartus-prime)
+    - [6. Alur ASIC RTL-to-GDSII (LibreLane Sky130A)](#6-alur-asic-rtl-to-gdsii-librelane-sky130a)
+  - [6. Ringkasan Hasil Pengujian \& Evaluasi PPA](#6-ringkasan-hasil-pengujian--evaluasi-ppa)
+    - [Verifikasi Fungsional (RTL \& Golden Model)](#verifikasi-fungsional-rtl--golden-model)
+    - [Perbandingan Implementasi FPGA vs. ASIC](#perbandingan-implementasi-fpga-vs-asic)
+    - [Insight Kunci \& Evaluasi PPA (`Area > Power > Performance`)](#insight-kunci--evaluasi-ppa-area--power--performance)
+  - [7. Keterbatasan \& Pengembangan Selanjutnya](#7-keterbatasan--pengembangan-selanjutnya)
 
 ---
 
@@ -356,16 +368,3 @@ klayout librelane/final/gds/pin_lock.gds
   3. Menjalankan simulasi pasca-layout (*gate-level simulation* + `.sdf`), menambahkan fitur **ganti PIN** saat `ST_UNLOCKED`, serta membandingkan hasil lintas PDK terbuka (misalnya **Sky130A vs. GF180MCU**).
 
 ---
-
-## 8. Dokumentasi & Tim Penyusun
-
-Laporan lengkap Tugas Besar tersedia di:  
-📄 [docs/Kelompok 1_TK-48-03_Laporan Apsisdig.pdf](docs/Kelompok%201_TK-48-03_Laporan%20Apsisdig.pdf)
-
-### Kelompok 1 — S1 Teknik Komputer, Universitas Telkom (2026)
-
-| Nama | NIM | Peran | Kontribusi Utama |
-| :--- | :---: | :--- | :--- |
-| **Irene Ardelia Kaulika S** | `10103258005` | RTL Design & Dokumentasi | Spesifikasi sistem, desain FSM & RTL, skenario uji testbench, laporan & slide |
-| **Ilham Muhijri Yosefin** | `101032580007` | Verification & ASIC Engineer | Golden model, simulasi RTL & VCD, Verilator lint, alur LibreLane ke GDSII, laporan & slide |
-| **Qonita Banafsaj** | `101032580028` | FPGA Engineer & Dokumentasi | Wrapper FPGA, kompilasi & analisis Quartus, perbandingan FPGA vs. ASIC, laporan & slide |
