@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Simulasi RTL (Icarus Verilog / Verilator / GTKWave)
+*.out
+*.vvp
+*.vcd
+*.fst
+obj_dir/
+
+# Intel Quartus Prime (output build & file sementara, pertahankan bitstream top_module.sof)
+fpga/db/
+fpga/incremental_db/
+fpga/output_files/
+fpga/simulation/
+fpga/greybox_tmp/
+fpga/hc_output/
+fpga/*.qws
+fpga/*.done
+fpga/*.rpt
+fpga/*.summary
+fpga/*.jdi
+fpga/*.pin
+fpga/*.smsg
+fpga/*.sld
+fpga/*.qdf
+
+# LibreLane (folder run sementara, pertahankan librelane/final/)
+librelane/runs/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
